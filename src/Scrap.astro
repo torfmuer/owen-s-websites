@@ -1,0 +1,32 @@
+---
+import { getForm } from "./scrapbook";
+
+interface Props {
+  id: string;
+  field?: string;
+  tag?: keyof astroHTML.JSX.IntrinsicElements;
+  as?: keyof astroHTML.JSX.IntrinsicElements;
+  class?: string;
+}
+
+const { id, field, tag, as, class: className } = Astro.props as Props;
+const Tag = tag ?? as ?? "p";
+
+let content = "";
+
+try {
+  const { form } = await getForm(id);
+  if (field) {
+    content = form.data[field] ?? "";
+  } else {
+    const entries = Object.entries(form.data ?? {});
+    content =
+      entries.find(([, value]) => value.trim().length > 0)?.[1] ??
+      entries[0]?.[1] ??
+      "";
+  }
+} catch {
+  content = "";
+}
+---
+<Tag class={className}>{content}</Tag>
